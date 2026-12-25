@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model NguoiDung {
+  taiKhoan       String   @id @map("tai_khoan")
+  hoTen          String   @map("ho_ten")
+  email          String   @unique
+  soDt           String   @map("so_dt")
+  matKhau        String   @map("mat_khau")
+  maLoaiNguoiDung String  @default("KhachHang") @map("loai_nguoi_dung")
+  maNhom         String   @default("GP01") @map("ma_nhom")
+  datVe          DatVe[]
+
+  @@map("NguoiDung")
+}
+
+model Phim {
+  maPhim        Int         @id @default(autoincrement()) @map("ma_phim")
+  tenPhim       String      @map("ten_phim")
+  biDanh        String      @map("bi_danh")
+  trailer       String      @default("")
+  hinhAnh       String      @default("") @map("hinh_anh")
+  moTa          String      @default("") @map("mo_ta")
+  ngayKhoiChieu DateTime    @default(now()) @map("ngay_khoi_chieu")
+  danhGia       Int         @default(10) @map("danh_gia")
+  hot           Boolean     @default(false)
+  dangChieu     Boolean     @default(false) @map("dang_chieu")
+  sapChieu      Boolean     @default(false) @map("sap_chieu")
+  maNhom        String      @default("GP01") @map("ma_nhom")
+  banners       Banner[]
+  lichChieu     LichChieu[]
+
+  @@map("Phim")
+}
+
+model Banner {
+  maBanner Int    @id @default(autoincrement()) @map("ma_banner")
+  maPhim   Int    @map("ma_phim")
+  hinhAnh  String @map("hinh_anh")
+  phim     Phim   @relation(fields: [maPhim], references: [maPhim], onDelete: Cascade)
+
+  @@map("Banner")
+}
+
+model HeThongRap {
+  maHeThongRap  String   @id @map("ma_he_thong_rap")
+  tenHeThongRap String   @map("ten_he_thong_rap")
+  biDanh        String   @map("bi_danh")
+  logo          String   @default("")
+  cumRap        CumRap[]
+
+  @@map("HeThongRap")
+}
+
+model CumRap {
+  maCumRap     String     @id @map("ma_cum_rap")
+  tenCumRap    String     @map("ten_cum_rap")
+  diaChi       String     @map("dia_chi")
+  hinhAnh      String     @default("") @map("hinh_anh")
+  maHeThongRap String     @map("ma_he_thong_rap")
+  heThongRap   HeThongRap @relation(fields: [maHeThongRap], references: [maHeThongRap], onDelete: Cascade)
+  rapPhim      RapPhim[]
+
+  @@map("CumRap")
+}
+
+model RapPhim {
+  maRap     Int         @id @default(autoincrement()) @map("ma_rap")
+  tenRap    String      @map("ten_rap")
+  maCumRap  String      @map("ma_cum_rap")
+  cumRap    CumRap      @relation(fields: [maCumRap], references: [maCumRap], onDelete: Cascade)
+  ghe       Ghe[]
+  lichChieu LichChieu[]
+
+  @@map("RapPhim")
+}
+
+model Ghe {
+  maGhe   Int     @id @default(autoincrement()) @map("ma_ghe")
+  tenGhe  String  @map("ten_ghe")
+  loaiGhe String  @default("Thuong") @map("loai_ghe")
+  maRap   Int     @map("ma_rap")
+  rapPhim RapPhim @relation(fields: [maRap], references: [maRap], onDelete: Cascade)
+  datVe   DatVe[]
+
+  @@map("Ghe")
+}
+
+model LichChieu {
+  maLichChieu    Int      @id @default(autoincrement()) @map("ma_lich_chieu")
+  maRap          Int      @map("ma_rap")
+  maPhim         Int      @map("ma_phim")
+  ngayChieuGioChieu DateTime @map("ngay_gio_chieu")
+  giaVe          Float    @map("gia_ve")
+  maNhom         String   @default("GP01") @map("ma_nhom")
+  rapPhim        RapPhim  @relation(fields: [maRap], references: [maRap], onDelete: Cascade)
+  phim           Phim     @relation(fields: [maPhim], references: [maPhim], onDelete: Cascade)
+  datVe          DatVe[]
+
+  @@map("LichChieu")
+}
+
+model DatVe {
+  id          Int       @id @default(autoincrement())
+  taiKhoan    String    @map("tai_khoan")
+  maLichChieu Int       @map("ma_lich_chieu")
+  maGhe       Int       @map("ma_ghe")
+  giaVe       Float     @map("gia_ve")
+  ngayDat     DateTime  @default(now()) @map("ngay_dat")
+  nguoiDung   NguoiDung @relation(fields: [taiKhoan], references: [taiKhoan], onDelete: Cascade)
+  lichChieu   LichChieu @relation(fields: [maLichChieu], references: [maLichChieu], onDelete: Cascade)
+  ghe         Ghe       @relation(fields: [maGhe], references: [maGhe], onDelete: Cascade)
+
+  @@unique([maLichChieu, maGhe])
+  @@map("DatVe")
+}

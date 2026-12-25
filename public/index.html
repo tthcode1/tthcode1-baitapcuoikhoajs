@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Capstone API — Node.js & Prisma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #1a2235;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e11d48;
+      --accent-hover: #f43f5e;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(225, 29, 72, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #fb7185);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.35);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.3);
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.22); background: #222c42; }
+
+    .hero {
+      padding: 48px 0 36px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #fff 20%, #fda4af 65%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 24px;
+      max-width: 580px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .creds-card h3 {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cred-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .cred-row:last-child { margin-bottom: 0; }
+
+    .cred-role {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(225, 29, 72, 0.16);
+      color: #fda4af;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .cred-role.user {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+    }
+
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.08); }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 28px 0 36px;
+    }
+
+    .module-card h4 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .count-badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--sky);
+      border: 1px solid var(--border);
+    }
+
+    .module-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .tester {
+      margin-top: 12px;
+    }
+
+    .tester-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .endpoint-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .ep-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .ep-btn:hover, .ep-btn.active {
+      border-color: var(--accent);
+      background: rgba(225, 29, 72, 0.14);
+    }
+
+    .method-tag {
+      color: var(--emerald);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    pre.output {
+      background: #070a12;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      max-height: 360px;
+      font-size: 0.82rem;
+      color: #e5e7eb;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="brand">
+        <div class="brand-badge">🎬</div>
+        <span>Movie Capstone API</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-secondary" href="/postman_collection.json" download>⬇ Postman Collection</a>
+        <a class="btn btn-primary" href="/swagger">🚀 Mở Swagger UI</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <div class="status-pill"><span class="dot"></span> API Online &amp; Ready • Không cần TokenCybersoft</div>
+        <h1 class="gradient-text">Hệ thống Backend Đặt Vé Xem Phim</h1>
+        <p class="subtitle">
+          Xây dựng bằng Node.js, Express, Prisma ORM và JWT Authentication theo đúng đặc tả Swagger của dự án cuối khóa.
+        </p>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="/swagger">Trải nghiệm Swagger Docs</a>
+          <a class="btn btn-secondary" href="#tester">Test nhanh API bên dưới</a>
+        </div>
+      </div>
+
+      <div class="card creds-card">
+        <h3>Tài khoản mẫu (Test Auth)</h3>
+        <div class="cred-row">
+          <div>
+            <span class="cred-role">QuanTri (Admin)</span>
+            <div><code>admin</code> / <code>123456</code></div>
+          </div>
+          <button class="copy-btn" onclick="copyText('admin', this)">Copy</button>
+        </div>
+        <div class="cred-row">
+          <div>
+            <span class="cred-role user">KhachHang</span>
+            <div><code>khachhang01</code> / <code>123456</code></div>
+          </div>
+          <button class="copy-btn" onclick="copyText('khachhang01', this)">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="modules-grid">
+      <div class="card module-card">
+        <h4>QuanLyNguoiDung <span class="count-badge">13 APIs</span></h4>
+        <p>Đăng ký, đăng nhập JWT, phân trang, tìm kiếm, xem lịch sử đặt vé &amp; quản trị người dùng.</p>
+      </div>
+      <div class="card module-card">
+        <h4>QuanLyPhim <span class="count-badge">10 APIs</span></h4>
+        <p>Banner, danh sách phim, phân trang, lọc theo ngày khởi chiếu, upload ảnh &amp; CRUD phim.</p>
+      </div>
+      <div class="card module-card">
+        <h4>QuanLyRap <span class="count-badge">4 APIs</span></h4>
+        <p>Thông tin hệ thống rạp, cụm rạp, lịch chiếu theo hệ thống rạp và theo từng phim.</p>
+      </div>
+      <div class="card module-card">
+        <h4>QuanLyDatVe <span class="count-badge">3 APIs</span></h4>
+        <p>Lấy sơ đồ phòng vé/ghế, đặt vé với Prisma Transaction &amp; tạo lịch chiếu mới.</p>
+      </div>
+    </section>
+
+    <section id="tester" class="card tester">
+      <div class="tester-header">
+        <div>
+          <h3 style="font-size:1.1rem;">⚡ Quick Live API Explorer</h3>
+          <p style="color:var(--muted); font-size:0.86rem;">Bấm vào endpoint bên dưới để gọi trực tiếp API thật từ server.</p>
+        </div>
+        <span id="statusCode" style="font-family:'JetBrains Mono',monospace; font-size:0.85rem; color:var(--emerald);"></span>
+      </div>
+
+      <div class="endpoint-pills">
+        <button class="ep-btn active" onclick="callApi('/api/QuanLyPhim/LayDanhSachPhim', this)"><span class="method-tag">GET</span>LayDanhSachPhim</button>
+        <button class="ep-btn" onclick="callApi('/api/QuanLyPhim/LayDanhSachBanner', this)"><span class="method-tag">GET</span>LayDanhSachBanner</button>
+        <button class="ep-btn" onclick="callApi('/api/QuanLyRap/LayThongTinHeThongRap', this)"><span class="method-tag">GET</span>LayThongTinHeThongRap</button>
+        <button class="ep-btn" onclick="callApi('/api/QuanLyRap/LayThongTinLichChieuPhim?MaPhim=1', this)"><span class="method-tag">GET</span>LayThongTinLichChieuPhim</button>
+        <button class="ep-btn" onclick="callApi('/api/QuanLyDatVe/LayDanhSachPhongVe?MaLichChieu=1', this)"><span class="method-tag">GET</span>LayDanhSachPhongVe</button>
+      </div>
+
+      <pre id="apiOutput" class="output">Đang tải dữ liệu...</pre>
+    </section>
+
+    <footer>
+      Movie Capstone API • Express + Prisma + Swagger UI
+    </footer>
+  </div>
+
+  <script>
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = 'Đã copy!';
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }
+
+    async function callApi(url, el) {
+      document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      const out = document.getElementById('apiOutput');
+      const statusEl = document.getElementById('statusCode');
+      out.textContent = 'Đang gọi ' + url + ' ...';
+      try {
+        const res = await fetch(url);
+        statusEl.textContent = 'HTTP ' + res.status;
+        const json = await res.json();
+        out.textContent = JSON.stringify(json, null, 2);
+      } catch (err) {
+        statusEl.textContent = 'ERROR';
+        out.textContent = err.message;
+      }
+    }
+
+    callApi('/api/QuanLyPhim/LayDanhSachPhim');
+  </script>
+</body>
+</html>
